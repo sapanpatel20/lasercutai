@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LasercutAI — Precision Laser Cutting & Engraving, Australia</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --black: #080A0C;
+  --deep: #0E1115;
+  --surface: #141820;
+  --card: #1A2030;
+  --border: rgba(255,255,255,0.07);
+  --border-bright: rgba(255,255,255,0.14);
+  --laser: #00E5FF;
+  --laser-dim: rgba(0,229,255,0.12);
+  --laser-glow: rgba(0,229,255,0.35);
+  --amber: #FF9500;
+  --amber-dim: rgba(255,149,0,0.12);
+  --white: #F0F2F5;
+  --muted: #6B7280;
+  --faint: #3A4050;
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 48px; height: 68px;
+  background: rgba(8,10,12,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 0.5px solid var(--border);
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-display); font-size: 20px; font-weight: 700;
+  color: var(--white); text-decoration: none; letter-spacing: -0.02em;
+}
+.nav-logo-dot {
+  width: 8px; height: 8px; background: var(--laser);
+  border-radius: 50%; box-shadow: 0 0 8px var(--laser);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+.nav-links {
+  display: flex; align-items: center; gap: 32px; list-style: none;
+}
+.nav-links a {
+  color: var(--muted); text-decoration: none; font-size: 14px;
+  font-weight: 400; transition: color 0.2s; letter-spacing: 0.01em;
+}
+.nav-links a:hover { color: var(--white); }
+.nav-cta {
+  display: flex; align-items: center; gap: 12px;
+}
+.btn-outline {
+  padding: 8px 20px; border: 0.5px solid var(--border-bright);
+  border-radius: 6px; color: var(--white); background: transparent;
+  font-family: var(--font-body); font-size: 13px; cursor: pointer;
+  transition: all 0.2s; text-decoration: none;
+}
+.btn-outline:hover { border-color: var(--laser); color: var(--laser); }
+.btn-primary {
+  padding: 8px 20px; border: none; border-radius: 6px;
+  background: var(--laser); color: var(--black);
+  font-family: var(--font-display); font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s; text-decoration: none;
+  letter-spacing: 0.02em;
+}
+.btn-primary:hover { box-shadow: 0 0 20px var(--laser-glow); transform: translateY(-1px); }
+
+/* ── HERO ── */
+.hero {
+  position: relative; min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 120px 24px 80px;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(0,229,255,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 80% 70%, rgba(255,149,0,0.05) 0%, transparent 50%);
+}
+.hero-grid {
+  position: absolute; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, black 0%, transparent 70%);
+}
+.laser-line {
+  position: absolute; z-index: 1;
+  height: 1px; background: linear-gradient(90deg, transparent, var(--laser), transparent);
+  animation: laser-scan 4s ease-in-out infinite;
+}
+.laser-line-1 { width: 60%; top: 35%; left: 20%; animation-delay: 0s; }
+.laser-line-2 { width: 40%; top: 55%; left: 30%; animation-delay: 1.5s; opacity: 0.5; }
+@keyframes laser-scan {
+  0%,100% { opacity: 0; transform: scaleX(0.2); }
+  50% { opacity: 1; transform: scaleX(1); }
+}
+
+.hero-badge {
+  position: relative; z-index: 2;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 16px; border-radius: 100px;
+  border: 0.5px solid rgba(0,229,255,0.3);
+  background: rgba(0,229,255,0.06);
+  font-size: 12px; font-family: var(--font-mono); color: var(--laser);
+  margin-bottom: 32px; letter-spacing: 0.08em;
+  animation: fadeUp 0.6s ease both;
+}
+.hero-badge::before {
+  content: ''; width: 6px; height: 6px; background: var(--laser);
+  border-radius: 50%; box-shadow: 0 0 6px var(--laser);
+}
+
+.hero-title {
+  position: relative; z-index: 2;
+  font-family: var(--font-display); font-size: clamp(48px, 8vw, 92px);
+  font-weight: 800; line-height: 0.95; letter-spacing: -0.04em;
+  margin-bottom: 24px;
+  animation: fadeUp 0.6s 0.1s ease both;
+}
+.hero-title .line-dim { color: var(--faint); }
+.hero-title .line-laser { color: var(--laser); }
+.hero-title .line-amber { color: var(--amber); }
+
+.hero-sub {
+  position: relative; z-index: 2;
+  max-width: 540px; color: var(--muted); font-size: 17px; line-height: 1.65;
+  margin-bottom: 40px;
+  animation: fadeUp 0.6s 0.2s ease both;
+}
+.hero-actions {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; gap: 16px; justify-content: center;
+  flex-wrap: wrap; margin-bottom: 64px;
+  animation: fadeUp 0.6s 0.3s ease both;
+}
+.btn-hero {
+  padding: 14px 32px; border-radius: 8px;
+  font-family: var(--font-display); font-size: 15px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s; text-decoration: none;
+  letter-spacing: 0.01em;
+}
+.btn-hero-primary {
+  background: var(--laser); color: var(--black); border: none;
+  box-shadow: 0 0 30px var(--laser-glow);
+}
+.btn-hero-primary:hover { transform: translateY(-2px); box-shadow: 0 0 45px var(--laser-glow); }
+.btn-hero-whatsapp {
+  background: transparent; color: var(--white);
+  border: 0.5px solid var(--border-bright);
+  display: flex; align-items: center; gap: 8px;
+}
+.btn-hero-whatsapp:hover { border-color: #25D366; color: #25D366; }
+.whatsapp-icon { width: 18px; height: 18px; }
+
+.hero-stats {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; gap: 48px; justify-content: center;
+  padding-top: 40px; border-top: 0.5px solid var(--border);
+  animation: fadeUp 0.6s 0.4s ease both;
+}
+.stat-item { text-align: center; }
+.stat-num {
+  font-family: var(--font-display); font-size: 28px; font-weight: 800;
+  color: var(--white); letter-spacing: -0.03em;
+}
+.stat-num span { color: var(--laser); }
+.stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── MARQUEE ── */
+.marquee-wrap {
+  border-top: 0.5px solid var(--border);
+  border-bottom: 0.5px solid var(--border);
+  background: var(--deep); overflow: hidden;
+  padding: 14px 0;
+}
+.marquee-track {
+  display: flex; gap: 0;
+  animation: marquee 24s linear infinite;
+  width: max-content;
+}
+.marquee-item {
+  display: flex; align-items: center; gap: 16px;
+  padding: 0 40px; white-space: nowrap;
+  font-family: var(--font-mono); font-size: 12px; color: var(--faint);
+  letter-spacing: 0.05em; text-transform: uppercase;
+}
+.marquee-item .dot { width: 4px; height: 4px; background: var(--laser); border-radius: 50%; }
+@keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* ── SECTION COMMON ── */
+section { padding: 100px 48px; }
+.section-label {
+  font-family: var(--font-mono); font-size: 11px; color: var(--laser);
+  letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 12px;
+}
+.section-title {
+  font-family: var(--font-display); font-size: clamp(32px, 4vw, 52px);
+  font-weight: 800; letter-spacing: -0.035em; line-height: 1.05;
+  margin-bottom: 16px;
+}
+.section-sub { font-size: 16px; color: var(--muted); max-width: 520px; line-height: 1.65; }
+.container { max-width: 1200px; margin: 0 auto; }
+
+/* ── PRODUCTS ── */
+.products-section { background: var(--deep); }
+.products-header {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  margin-bottom: 52px; gap: 24px; flex-wrap: wrap;
+}
+.products-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+}
+.product-card {
+  position: relative; background: var(--card);
+  border: 0.5px solid var(--border); border-radius: 12px;
+  padding: 28px; overflow: hidden; cursor: pointer;
+  transition: all 0.25s; text-decoration: none; color: var(--white);
+}
+.product-card::before {
+  content: ''; position: absolute; inset: 0; border-radius: 12px;
+  background: linear-gradient(135deg, var(--laser-dim), transparent);
+  opacity: 0; transition: opacity 0.25s;
+}
+.product-card:hover { border-color: rgba(0,229,255,0.3); transform: translateY(-3px); }
+.product-card:hover::before { opacity: 1; }
+.product-card.featured {
+  grid-column: span 2;
+  background: linear-gradient(135deg, rgba(0,229,255,0.06), var(--card));
+  border-color: rgba(0,229,255,0.2);
+}
+.product-icon-wrap {
+  width: 52px; height: 52px; border-radius: 10px;
+  background: var(--laser-dim); border: 0.5px solid rgba(0,229,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 20px; font-size: 24px;
+}
+.product-card.amber-accent .product-icon-wrap {
+  background: var(--amber-dim); border-color: rgba(255,149,0,0.2);
+}
+.product-name {
+  font-family: var(--font-display); font-size: 18px; font-weight: 700;
+  margin-bottom: 8px; letter-spacing: -0.02em;
+}
+.product-desc { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 20px; }
+.product-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag {
+  padding: 3px 10px; border-radius: 100px;
+  font-size: 11px; font-family: var(--font-mono);
+  background: rgba(255,255,255,0.05); color: var(--muted);
+  border: 0.5px solid var(--border);
+}
+.product-card:hover .tag { border-color: rgba(0,229,255,0.2); }
+.product-arrow {
+  position: absolute; top: 24px; right: 24px;
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 0.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; color: var(--faint); transition: all 0.2s;
+}
+.product-card:hover .product-arrow { border-color: var(--laser); color: var(--laser); }
+
+/* ── HOW IT WORKS ── */
+.hiw-section { background: var(--black); }
+.hiw-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+  align-items: center;
+}
+.hiw-steps { display: flex; flex-direction: column; gap: 0; }
+.hiw-step {
+  display: flex; gap: 24px; padding: 28px 0;
+  border-bottom: 0.5px solid var(--border);
+  position: relative;
+}
+.hiw-step:last-child { border-bottom: none; }
+.step-num {
+  font-family: var(--font-mono); font-size: 11px; color: var(--laser);
+  width: 28px; flex-shrink: 0; padding-top: 3px;
+}
+.step-content h3 {
+  font-family: var(--font-display); font-size: 16px; font-weight: 700;
+  margin-bottom: 6px; letter-spacing: -0.02em;
+}
+.step-content p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+.hiw-visual {
+  position: relative; border-radius: 16px; overflow: hidden;
+  border: 0.5px solid var(--border);
+  background: var(--surface);
+}
+.phone-mockup {
+  background: var(--card); border-radius: 12px; margin: 24px;
+  overflow: hidden; border: 0.5px solid var(--border);
+}
+.phone-header {
+  background: var(--surface); padding: 12px 16px;
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 0.5px solid var(--border);
+}
+.phone-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: #25D366; display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.phone-name { font-size: 13px; font-weight: 500; }
+.phone-status { font-size: 11px; color: #25D366; }
+.chat-area { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.msg {
+  max-width: 80%; padding: 10px 14px; border-radius: 12px;
+  font-size: 13px; line-height: 1.5;
+}
+.msg-bot { background: var(--surface); border-radius: 4px 12px 12px 12px; align-self: flex-start; }
+.msg-user {
+  background: rgba(0,229,255,0.15); border: 0.5px solid rgba(0,229,255,0.2);
+  border-radius: 12px 4px 12px 12px; align-self: flex-end;
+  color: var(--white);
+}
+.msg-time { font-size: 10px; color: var(--muted); margin-top: 2px; }
+.msg-image {
+  width: 100%; height: 100px; background: var(--deep);
+  border-radius: 8px; margin-bottom: 6px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.typing { display: flex; align-items: center; gap: 4px; padding: 12px 16px; }
+.typing-dot {
+  width: 6px; height: 6px; background: var(--muted); border-radius: 50%;
+  animation: typing 1.2s ease infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typing { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+/* ── AI STUDIO CTA ── */
+.studio-section {
+  background: var(--deep);
+  border-top: 0.5px solid var(--border);
+  border-bottom: 0.5px solid var(--border);
+}
+.studio-inner {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center;
+}
+.studio-features { display: flex; flex-direction: column; gap: 16px; margin-top: 32px; }
+.studio-feat {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 16px; border-radius: 8px; border: 0.5px solid var(--border);
+  background: var(--card); transition: border-color 0.2s;
+}
+.studio-feat:hover { border-color: rgba(0,229,255,0.3); }
+.feat-icon {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: var(--laser-dim); border: 0.5px solid rgba(0,229,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 16px;
+}
+.feat-title { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+.feat-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+.studio-demo {
+  background: var(--card); border-radius: 16px;
+  border: 0.5px solid var(--border); overflow: hidden;
+}
+.demo-topbar {
+  background: var(--surface); padding: 12px 16px;
+  display: flex; align-items: center; gap: 8px;
+  border-bottom: 0.5px solid var(--border);
+}
+.demo-dot { width: 10px; height: 10px; border-radius: 50%; }
+.demo-preview {
+  padding: 24px; display: flex; flex-direction: column; gap: 16px;
+}
+.demo-nameplate {
+  background: var(--deep); border-radius: 10px; padding: 24px;
+  display: flex; align-items: center; justify-content: center;
+  border: 0.5px solid var(--border); position: relative; overflow: hidden;
+  min-height: 120px;
+}
+.demo-nameplate::before {
+  content: ''; position: absolute; top: 0; left: -100%;
+  width: 60%; height: 1px; background: linear-gradient(90deg, transparent, var(--laser), transparent);
+  animation: laser-scan 3s ease-in-out infinite;
+}
+.nameplate-svg {
+  text-align: center;
+}
+.nameplate-svg .family-name {
+  font-family: var(--font-display); font-size: 22px; font-weight: 800;
+  letter-spacing: -0.02em; color: var(--laser); display: block;
+}
+.nameplate-svg .established {
+  font-family: var(--font-mono); font-size: 11px; color: var(--muted);
+  letter-spacing: 0.1em; display: block; margin-top: 4px;
+}
+.nameplate-svg .house-num {
+  font-family: var(--font-display); font-size: 30px; font-weight: 800;
+  color: var(--white); display: block; margin-top: 2px;
+}
+.demo-controls {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+}
+.demo-ctrl {
+  background: var(--surface); border: 0.5px solid var(--border);
+  border-radius: 6px; padding: 8px 12px; font-size: 12px; color: var(--muted);
+}
+.demo-ctrl span { color: var(--white); font-size: 13px; font-weight: 500; display: block; }
+.demo-price-bar {
+  background: var(--surface); border-radius: 8px; padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  border: 0.5px solid var(--border);
+}
+.price-amount {
+  font-family: var(--font-display); font-size: 22px; font-weight: 800;
+  color: var(--white); letter-spacing: -0.03em;
+}
+.price-amount span { color: var(--laser); }
+.price-label { font-size: 11px; color: var(--muted); font-family: var(--font-mono); }
+.demo-btn {
+  width: 100%; padding: 12px; background: var(--laser); color: var(--black);
+  border: none; border-radius: 8px; font-family: var(--font-display);
+  font-size: 14px; font-weight: 700; cursor: pointer; letter-spacing: 0.02em;
+  transition: all 0.2s;
+}
+.demo-btn:hover { box-shadow: 0 0 20px var(--laser-glow); }
+
+/* ── PRICING ── */
+.pricing-section { background: var(--black); }
+.pricing-grid {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-top: 52px;
+}
+.price-card {
+  background: var(--card); border: 0.5px solid var(--border);
+  border-radius: 14px; padding: 32px; transition: all 0.25s;
+}
+.price-card.featured-price {
+  border-color: rgba(0,229,255,0.35); background: linear-gradient(135deg, rgba(0,229,255,0.06), var(--card));
+}
+.price-card:hover { transform: translateY(-3px); border-color: var(--border-bright); }
+.price-card.featured-price:hover { border-color: rgba(0,229,255,0.5); }
+.price-tier { font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+.price-big { font-family: var(--font-display); font-size: 42px; font-weight: 800; letter-spacing: -0.04em; margin-bottom: 4px; }
+.price-big sub { font-size: 18px; vertical-align: middle; color: var(--muted); }
+.price-note { font-size: 12px; color: var(--muted); margin-bottom: 24px; }
+.price-divider { height: 0.5px; background: var(--border); margin-bottom: 24px; }
+.price-features { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+.pf {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; color: var(--muted);
+}
+.pf::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--laser-dim); border: 0.5px solid rgba(0,229,255,0.3); flex-shrink: 0; }
+.pf.active { color: var(--white); }
+.pf.active::before { background: var(--laser); }
+
+/* ── TRUST ── */
+.trust-section { background: var(--deep); }
+.trust-grid {
+  display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-top: 48px;
+}
+.trust-card {
+  background: var(--card); border: 0.5px solid var(--border);
+  border-radius: 10px; padding: 24px; text-align: center;
+}
+.trust-icon { font-size: 28px; margin-bottom: 12px; }
+.trust-title { font-family: var(--font-display); font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.trust-text { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+/* ── WHATSAPP BANNER ── */
+.wa-banner {
+  background: linear-gradient(135deg, rgba(37,211,102,0.1), rgba(37,211,102,0.04));
+  border-top: 0.5px solid rgba(37,211,102,0.2); border-bottom: 0.5px solid rgba(37,211,102,0.2);
+  padding: 60px 48px;
+}
+.wa-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 40px; flex-wrap: wrap;
+}
+.wa-text h2 {
+  font-family: var(--font-display); font-size: 32px; font-weight: 800;
+  letter-spacing: -0.03em; margin-bottom: 10px;
+}
+.wa-text h2 span { color: #25D366; }
+.wa-text p { font-size: 15px; color: var(--muted); max-width: 480px; }
+.btn-wa {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 28px; background: #25D366; color: #fff;
+  border: none; border-radius: 8px; font-family: var(--font-display);
+  font-size: 15px; font-weight: 700; cursor: pointer;
+  text-decoration: none; white-space: nowrap; transition: all 0.2s;
+}
+.btn-wa:hover { background: #1da855; transform: translateY(-1px); }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--deep); border-top: 0.5px solid var(--border);
+  padding: 64px 48px 40px;
+}
+.footer-top {
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px;
+  margin-bottom: 48px; max-width: 1200px; margin-left: auto; margin-right: auto;
+}
+.footer-brand p { font-size: 14px; color: var(--muted); line-height: 1.7; margin-top: 12px; max-width: 280px; }
+.footer-col h4 {
+  font-family: var(--font-display); font-size: 13px; font-weight: 700;
+  letter-spacing: 0.02em; margin-bottom: 16px; color: var(--white);
+}
+.footer-col a {
+  display: block; font-size: 13px; color: var(--muted);
+  text-decoration: none; margin-bottom: 10px; transition: color 0.2s;
+}
+.footer-col a:hover { color: var(--white); }
+.footer-bottom {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 32px; border-top: 0.5px solid var(--border);
+  font-size: 12px; color: var(--muted); flex-wrap: wrap; gap: 12px;
+}
+.footer-laser {
+  display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11px;
+}
+.laser-indicator {
+  width: 6px; height: 6px; background: var(--laser); border-radius: 50%;
+  box-shadow: 0 0 6px var(--laser); animation: pulse 2s ease-in-out infinite;
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  nav { padding: 0 20px; }
+  .nav-links { display: none; }
+  section { padding: 64px 20px; }
+  .products-grid { grid-template-columns: 1fr 1fr; }
+  .product-card.featured { grid-column: span 2; }
+  .hiw-grid { grid-template-columns: 1fr; gap: 40px; }
+  .studio-inner { grid-template-columns: 1fr; }
+  .pricing-grid { grid-template-columns: 1fr; }
+  .trust-grid { grid-template-columns: 1fr 1fr; }
+  .footer-top { grid-template-columns: 1fr 1fr; }
+  .wa-banner { padding: 40px 20px; }
+  .hero-stats { gap: 24px; flex-wrap: wrap; }
+}
+@media(max-width:600px){
+  .products-grid { grid-template-columns: 1fr; }
+  .product-card.featured { grid-column: span 1; }
+  .trust-grid { grid-template-columns: 1fr; }
+  .footer-top { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-dot"></div>
+    LasercutAI
+  </a>
+  <ul class="nav-links">
+    <li><a href="#products">Products</a></li>
+    <li><a href="#how-it-works">How it works</a></li>
+    <li><a href="#design-studio">Design studio</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="#" class="btn-outline">Sign in</a>
+    <a href="#design-studio" class="btn-primary">Start designing</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="laser-line laser-line-1"></div>
+  <div class="laser-line laser-line-2"></div>
+
+  <div class="hero-badge">AI-powered laser cutting — Australia</div>
+
+  <h1 class="hero-title">
+    <span class="line-dim">Custom</span><br>
+    <span class="line-laser">Laser</span> <span style="color:var(--white)">Cut</span><br>
+    <span class="line-amber">& Engraved</span>
+  </h1>
+
+  <p class="hero-sub">
+    Design your personalised acrylic nameplates, engraved bottles, wedding decor, and more — powered by AI. Preview in real-time. Order via WhatsApp or online.
+  </p>
+
+  <div class="hero-actions">
+    <a href="#design-studio" class="btn-hero btn-hero-primary">Open design studio</a>
+    <a href="https://wa.me/61400000000" class="btn-hero btn-hero-whatsapp">
+      <svg class="whatsapp-icon" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Order via WhatsApp
+    </a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-num">130<span>W</span></div>
+      <div class="stat-label">CO2 Laser tube</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">900<span>×</span>1300</div>
+      <div class="stat-label">Cutting bed (mm)</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num"><span>$2</span>/in²</div>
+      <div class="stat-label">Acrylic pricing</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">AU<span>-wide</span></div>
+      <div class="stat-label">Shipping</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item"><span class="dot"></span>Acrylic nameplates</div>
+    <div class="marquee-item"><span class="dot"></span>Bottle engraving</div>
+    <div class="marquee-item"><span class="dot"></span>Wedding decor</div>
+    <div class="marquee-item"><span class="dot"></span>Photo frames</div>
+    <div class="marquee-item"><span class="dot"></span>Temple decoration</div>
+    <div class="marquee-item"><span class="dot"></span>Number plates</div>
+    <div class="marquee-item"><span class="dot"></span>Birthday decor</div>
+    <div class="marquee-item"><span class="dot"></span>Wood engraving</div>
+    <div class="marquee-item"><span class="dot"></span>Corporate gifts</div>
+    <div class="marquee-item"><span class="dot"></span>AI-generated designs</div>
+    <!-- duplicate for loop -->
+    <div class="marquee-item"><span class="dot"></span>Acrylic nameplates</div>
+    <div class="marquee-item"><span class="dot"></span>Bottle engraving</div>
+    <div class="marquee-item"><span class="dot"></span>Wedding decor</div>
+    <div class="marquee-item"><span class="dot"></span>Photo frames</div>
+    <div class="marquee-item"><span class="dot"></span>Temple decoration</div>
+    <div class="marquee-item"><span class="dot"></span>Number plates</div>
+    <div class="marquee-item"><span class="dot"></span>Birthday decor</div>
+    <div class="marquee-item"><span class="dot"></span>Wood engraving</div>
+    <div class="marquee-item"><span class="dot"></span>Corporate gifts</div>
+    <div class="marquee-item"><span class="dot"></span>AI-generated designs</div>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<section id="products" class="products-section">
+  <div class="container">
+    <div class="products-header">
+      <div>
+        <div class="section-label">What we make</div>
+        <h2 class="section-title">Everything laser,<br>personalised for you</h2>
+      </div>
+      <p class="section-sub">From home nameplates to corporate gifts — our 130W CO2 laser handles acrylic, wood, glass, and more with precision.</p>
+    </div>
+    <div class="products-grid">
+      <a href="#" class="product-card featured">
+        <div class="product-arrow">→</div>
+        <div class="product-icon-wrap">🏠</div>
+        <div class="product-name">Acrylic nameplates</div>
+        <div class="product-desc">Personalised home & business nameplates cut and engraved to your exact specifications. Choose from clear, black, white, gold mirror, and more. Perfect for front walls, fences, and offices.</div>
+        <div class="product-tags">
+          <span class="tag">Most popular</span>
+          <span class="tag">AI preview</span>
+          <span class="tag">Custom size</span>
+        </div>
+      </a>
+      <a href="#" class="product-card">
+        <div class="product-arrow">→</div>
+        <div class="product-icon-wrap">🍾</div>
+        <div class="product-name">Bottle engraving</div>
+        <div class="product-desc">Personalised messages, logos, and art engraved directly onto bottles. Perfect for corporate gifts, weddings, and special occasions.</div>
+        <div class="product-tags">
+          <span class="tag">Rotary attachment</span>
+          <span class="tag">Gifts</span>
+        </div>
+      </a>
+      <a href="#" class="product-card amber-accent">
+        <div class="product-arrow">→</div>
+        <div class="product-icon-wrap" style="background:var(--amber-dim);border-color:rgba(255,149,0,0.2)">✨</div>
+        <div class="product-name">Wedding & event decor</div>
+        <div class="product-desc">Table signs, seating charts, cake toppers, floral backdrops. We design and cut everything for your special day.</div>
+        <div class="product-tags">
+          <span class="tag">Weddings</span>
+          <span class="tag">Birthdays</span>
+          <span class="tag">Corporate</span>
+        </div>
+      </a>
+      <a href="#" class="product-card">
+        <div class="product-arrow">→</div>
+        <div class="product-icon-wrap">🖼️</div>
+        <div class="product-name">Photo frames</div>
+        <div class="product-desc">Custom engraved wooden and acrylic photo frames with your photos, dates, and messages laser-etched to perfection.</div>
+        <div class="product-tags">
+          <span class="tag">Wood</span>
+          <span class="tag">Acrylic</span>
+        </div>
+      </a>
+      <a href="#" class="product-card">
+        <div class="product-arrow">→</div>
+        <div class="product-icon-wrap">🛕</div>
+        <div class="product-name">Temple decor</div>
+        <div class="product-desc">Intricate laser-cut temple decorations, mandala panels, deity nameplates, and spiritual artwork in acrylic and wood.</div>
+        <div class="product-tags">
+          <span class="tag">Cut-through</span>
+          <span class="tag">Detailed</span>
+        </div>
+      </a>
+      <a href="#" class="product-card">
+        <div class="product-arrow">→</div>
+        <div class="product-icon-wrap">🔢</div>
+        <div class="product-name">Number plates & signs</div>
+        <div class="product-desc">Business signage, door numbers, office plaques. All cut to Australian standards with premium acrylic materials.</div>
+        <div class="product-tags">
+          <span class="tag">Business</span>
+          <span class="tag">Signage</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works" class="hiw-section">
+  <div class="container">
+    <div class="hiw-grid">
+      <div>
+        <div class="section-label">How it works</div>
+        <h2 class="section-title">Order in minutes,<br>receive in days</h2>
+        <p class="section-sub" style="margin-bottom:40px">Three ways to order — our AI design studio, website, or simply send us a WhatsApp message and our AI bot guides you through the whole process.</p>
+        <div class="hiw-steps">
+          <div class="hiw-step">
+            <div class="step-num">01</div>
+            <div class="step-content">
+              <h3>Design with AI</h3>
+              <p>Use our online studio or WhatsApp bot to describe your product. Our AI generates a realistic preview instantly — see it on your wall before you order.</p>
+            </div>
+          </div>
+          <div class="hiw-step">
+            <div class="step-num">02</div>
+            <div class="step-content">
+              <h3>Confirm & pay</h3>
+              <p>Get an instant price based on size and material. Pay securely via card, PayID, or bank transfer. Shipping calculated by your Australian zone.</p>
+            </div>
+          </div>
+          <div class="hiw-step">
+            <div class="step-num">03</div>
+            <div class="step-content">
+              <h3>We cut & ship</h3>
+              <p>Your approved design goes straight to our 130W CO2 laser. Most orders ready in 2–3 business days. Shipped Australia-wide with tracking.</p>
+            </div>
+          </div>
+          <div class="hiw-step">
+            <div class="step-num">04</div>
+            <div class="step-content">
+              <h3>You receive & love it</h3>
+              <p>Premium packaging, ready to install or gift. Not happy? We'll remake it — zero hassle guarantee on every order.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hiw-visual">
+        <div style="padding:20px">
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);letter-spacing:0.08em;margin-bottom:12px">WHATSAPP ORDER FLOW</div>
+          <div class="phone-mockup">
+            <div class="phone-header">
+              <div class="phone-avatar">🤖</div>
+              <div>
+                <div class="phone-name">LasercutAI Bot</div>
+                <div class="phone-status">● Online 24/7</div>
+              </div>
+            </div>
+            <div class="chat-area">
+              <div class="msg msg-bot">
+                Hi! 👋 Welcome to LasercutAI. What would you like to create today?<br><br>
+                1. Acrylic nameplate<br>2. Bottle engraving<br>3. Wedding decor<br>4. Other
+                <div class="msg-time">9:01 AM</div>
+              </div>
+              <div class="msg msg-user">
+                1 — acrylic nameplate for my home
+                <div class="msg-time">9:02 AM</div>
+              </div>
+              <div class="msg msg-bot">
+                What name would you like on the plate? (e.g. The Smith Family)
+                <div class="msg-time">9:02 AM</div>
+              </div>
+              <div class="msg msg-user">
+                The Patel Family, Est. 2018, house no. 7
+                <div class="msg-time">9:03 AM</div>
+              </div>
+              <div class="msg msg-bot">
+                <div class="msg-image">
+                  <svg viewBox="0 0 200 80" width="180" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="200" height="80" rx="8" fill="#1A2030" stroke="#00E5FF" stroke-width="1"/>
+                    <text x="100" y="28" text-anchor="middle" font-family="Georgia,serif" font-size="16" fill="#00E5FF" font-weight="bold">The Patel Family</text>
+                    <text x="100" y="46" text-anchor="middle" font-family="monospace" font-size="10" fill="#6B7280">EST. 2018</text>
+                    <text x="100" y="64" text-anchor="middle" font-family="Georgia,serif" font-size="18" fill="#F0F2F5" font-weight="bold">7</text>
+                  </svg>
+                </div>
+                Here's your AI preview! 30×15cm clear acrylic = <strong>$152 AUD</strong> inc. shipping. Approve to order? ✅
+                <div class="msg-time">9:03 AM</div>
+              </div>
+              <div class="msg msg-user">✅ Yes, I approve!</div>
+              <div style="background:var(--surface);border-radius:8px;padding:12px;font-size:12px;color:#25D366;border:0.5px solid rgba(37,211,102,0.3)">
+                ✓ Order confirmed — payment link sent to your phone
+              </div>
+              <div class="typing">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI STUDIO CTA -->
+<section id="design-studio" class="studio-section">
+  <div class="container">
+    <div class="studio-inner">
+      <div>
+        <div class="section-label">AI design studio</div>
+        <h2 class="section-title">See your product<br>before you order</h2>
+        <p class="section-sub">Our AI generates a photorealistic preview of your product on your wall, door, or in your hands — before you spend a cent.</p>
+        <div class="studio-features">
+          <div class="studio-feat">
+            <div class="feat-icon">🏠</div>
+            <div>
+              <div class="feat-title">Wall & door preview</div>
+              <div class="feat-desc">See exactly how your nameplate looks mounted on your home's facade or front door.</div>
+            </div>
+          </div>
+          <div class="studio-feat">
+            <div class="feat-icon">🎨</div>
+            <div>
+              <div class="feat-title">Style generator</div>
+              <div class="feat-desc">Choose from Modern Minimal, Elegant Script, Bold Geometric, Floral Decorative and more — AI generates each style instantly.</div>
+            </div>
+          </div>
+          <div class="studio-feat">
+            <div class="feat-icon">📐</div>
+            <div>
+              <div class="feat-title">RDWorks-ready export</div>
+              <div class="feat-desc">Download your design as SVG or DXF — ready to load directly into RDWorks and send to the laser machine.</div>
+            </div>
+          </div>
+        </div>
+        <a href="#" class="btn-primary" style="display:inline-block;margin-top:28px;padding:12px 28px;font-size:15px">Open design studio →</a>
+      </div>
+
+      <div class="studio-demo">
+        <div class="demo-topbar">
+          <div class="demo-dot" style="background:#FF5F57"></div>
+          <div class="demo-dot" style="background:#FEBC2E"></div>
+          <div class="demo-dot" style="background:#28C840"></div>
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-left:8px">lasercutai.com/studio</span>
+        </div>
+        <div class="demo-preview">
+          <div class="demo-nameplate">
+            <div class="nameplate-svg">
+              <span class="family-name">The Johnson Family</span>
+              <span class="established">EST. 2019</span>
+              <span class="house-num">42</span>
+            </div>
+          </div>
+          <div class="demo-controls">
+            <div class="demo-ctrl">Material<span>Clear acrylic</span></div>
+            <div class="demo-ctrl">Size<span>30 × 15 cm</span></div>
+            <div class="demo-ctrl">Style<span>Modern minimal</span></div>
+            <div class="demo-ctrl">Scene<span>On wall</span></div>
+          </div>
+          <div class="demo-price-bar">
+            <div>
+              <div class="price-label">Total price AUD</div>
+              <div class="price-amount"><span>$</span>152.00</div>
+            </div>
+            <div style="text-align:right">
+              <div class="price-label">Inc. shipping NSW</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px">$12 flat rate</div>
+            </div>
+          </div>
+          <button class="demo-btn">Generate AI preview →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" class="pricing-section">
+  <div class="container">
+    <div class="section-label">Transparent pricing</div>
+    <h2 class="section-title">Simple, size-based pricing</h2>
+    <p class="section-sub">No hidden fees. Priced by square inch — what you see in the studio is what you pay.</p>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="price-tier">Small items</div>
+        <div class="price-big"><sub>$</sub>2<sub style="font-size:14px">/in²</sub></div>
+        <div class="price-note">e.g. 15×10cm = ~$46 AUD</div>
+        <div class="price-divider"></div>
+        <div class="price-features">
+          <div class="pf active">Acrylic / wood / glass</div>
+          <div class="pf active">Cut-through or engrave</div>
+          <div class="pf active">Any colour acrylic</div>
+          <div class="pf">Bottle engraving (+$15)</div>
+        </div>
+        <a href="#design-studio" class="btn-outline" style="display:block;text-align:center;padding:10px">Calculate my price</a>
+      </div>
+      <div class="price-card featured-price">
+        <div class="price-tier" style="color:var(--laser)">Most popular</div>
+        <div class="price-big" style="color:var(--laser)"><sub>$</sub>2<sub style="font-size:14px">/in²</sub></div>
+        <div class="price-note">e.g. 30×15cm = ~$140 AUD</div>
+        <div class="price-divider"></div>
+        <div class="price-features">
+          <div class="pf active">Everything in Small</div>
+          <div class="pf active">AI design studio</div>
+          <div class="pf active">Wall/door preview</div>
+          <div class="pf active">SVG + DXF download</div>
+        </div>
+        <a href="#design-studio" class="btn-primary" style="display:block;text-align:center;padding:10px">Start designing now</a>
+      </div>
+      <div class="price-card">
+        <div class="price-tier">Shipping — Australia</div>
+        <div class="price-big"><sub>$</sub>12<sub style="font-size:14px">+</sub></div>
+        <div class="price-note">Flat rate from NSW</div>
+        <div class="price-divider"></div>
+        <div class="price-features">
+          <div class="pf active">NSW — $12 flat</div>
+          <div class="pf active">VIC / QLD — $15</div>
+          <div class="pf active">SA / WA — $18</div>
+          <div class="pf active">NT / TAS — $22</div>
+        </div>
+        <a href="#" class="btn-outline" style="display:block;text-align:center;padding:10px">Order via WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<section class="trust-section">
+  <div class="container">
+    <div class="section-label">Why choose us</div>
+    <h2 class="section-title">Precision you can trust</h2>
+    <div class="trust-grid">
+      <div class="trust-card">
+        <div class="trust-icon">⚡</div>
+        <div class="trust-title">2–3 day turnaround</div>
+        <div class="trust-text">Most orders cut, packaged, and dispatched within 2–3 business days of approval.</div>
+      </div>
+      <div class="trust-card">
+        <div class="trust-icon">🤖</div>
+        <div class="trust-title">AI-powered design</div>
+        <div class="trust-text">See your product before you order. Our AI generates real previews — no surprises when it arrives.</div>
+      </div>
+      <div class="trust-card">
+        <div class="trust-icon">💬</div>
+        <div class="trust-title">WhatsApp ordering</div>
+        <div class="trust-text">Order, customise, and pay entirely through WhatsApp. Our AI bot is available 24/7.</div>
+      </div>
+      <div class="trust-card">
+        <div class="trust-icon">🛡️</div>
+        <div class="trust-title">Remake guarantee</div>
+        <div class="trust-text">If your order doesn't match the approved design, we'll remake it at no charge — every time.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHATSAPP BANNER -->
+<div class="wa-banner">
+  <div class="wa-inner">
+    <div class="wa-text">
+      <h2>Order on <span>WhatsApp</span> — it's that easy</h2>
+      <p>Chat with our AI bot, describe what you want, get a live preview and price, and pay — all without leaving WhatsApp. Available 24/7 for all Australians.</p>
+    </div>
+    <a href="https://wa.me/61400000000?text=Hi!%20I%20want%20to%20order%20a%20laser%20cut%20product" class="btn-wa">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Chat on WhatsApp now
+    </a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#" class="nav-logo" style="text-decoration:none">
+        <div class="nav-logo-dot"></div>
+        LasercutAI
+      </a>
+      <p>Australia's most advanced laser cutting and engraving service — powered by AI design technology. Custom acrylic, wood, and glass products shipped nationwide.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Products</h4>
+      <a href="#">Acrylic nameplates</a>
+      <a href="#">Bottle engraving</a>
+      <a href="#">Wedding decor</a>
+      <a href="#">Photo frames</a>
+      <a href="#">Temple decor</a>
+      <a href="#">Number plates</a>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <a href="#">AI design studio</a>
+      <a href="#">WhatsApp ordering</a>
+      <a href="#">Bulk & corporate</a>
+      <a href="#">Custom quote</a>
+      <a href="#">Rush orders</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#">About us</a>
+      <a href="#">How it works</a>
+      <a href="#">Pricing</a>
+      <a href="#">Shipping info</a>
+      <a href="#">Contact</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2025 LasercutAI. All rights reserved. ABN: XX XXX XXX XXX</div>
+    <div class="footer-laser">
+      <div class="laser-indicator"></div>
+      130W CO2 laser · 900×1300mm bed · Sydney, NSW
+    </div>
+    <div style="display:flex;gap:20px">
+      <a href="#" style="color:var(--muted);text-decoration:none;font-size:12px">Privacy</a>
+      <a href="#" style="color:var(--muted);text-decoration:none;font-size:12px">Terms</a>
+      <a href="#" style="color:var(--muted);text-decoration:none;font-size:12px">Refunds</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
